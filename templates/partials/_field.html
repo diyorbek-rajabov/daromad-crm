@@ -1,0 +1,6 @@
+<div class="field {{ css }}">
+  <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}{% if not field.field.required %} <span class="font-normal text-muted">(ixtiyoriy)</span>{% endif %}</label>
+  {{ field }}
+  {% if field.errors %}<p id="{{ field.id_for_label }}_error" class="mt-1.5 text-xs text-bad">{{ field.errors|join:" " }}</p>{% endif %}
+  {% if field.help_text %}<p id="{{ field.id_for_label }}_helptext" class="mt-1.5 text-xs text-muted">{{ field.help_text }}</p>{% endif %}
+</div>

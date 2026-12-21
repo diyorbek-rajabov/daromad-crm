@@ -1,0 +1,15 @@
+{% if page.object_list %}
+<table class="w-full table-fixed text-left text-sm">
+  <thead class="text-xs text-muted"><tr class="border-b border-ink/10"><th class="py-2 pr-3 font-medium">Nomi</th><th class="hidden w-44 px-3 font-medium md:table-cell">Papka</th><th class="hidden w-28 px-3 text-right font-medium sm:table-cell">Hajmi</th><th class="hidden w-44 px-3 font-medium lg:table-cell">Yuklangan</th><th class="w-24"><span class="sr-only">Amallar</span></th></tr></thead>
+  <tbody>
+  {% for file in page %}
+    <tr class="border-b border-ink/5 transition hover:bg-white/50">
+      <td class="py-2.5 pr-3"><div class="flex items-center gap-3"><span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/80 text-burgundy">{% if file.category == "image" %}{% icon "image" %}{% elif file.category == "sheet" %}{% icon "sheet" %}{% elif file.category == "archive" %}{% icon "archive" %}{% else %}{% icon "file" %}{% endif %}</span><span class="truncate font-medium" title="{{ file.name }}">{{ file.name }}</span></div></td>
+      <td class="hidden truncate px-3 md:table-cell">{{ file.folder|default:"—" }}</td><td class="hidden px-3 text-right tabular-nums sm:table-cell">{{ file.size|filesize }}</td><td class="hidden px-3 lg:table-cell">{{ file.created_at|when }}</td>
+      <td class="text-right whitespace-nowrap"><a class="btn-icon !size-9" href="{% url 'file_download' file.pk %}" download aria-label="{{ file.name }}: yuklab olish" title="Yuklab olish">{% icon "download" "size-4" %}</a><button class="btn-icon !size-9" hx-get="{% url 'file_delete' file.pk %}" hx-target="#modal-body" aria-label="{{ file.name }}: o‘chirish" title="O‘chirish">{% icon "trash" "size-4" %}</button></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "partials/_pagination.html" with target="file-results" %}
+{% else %}<p class="empty">{% icon "files" "size-8" %}{% if q %}“{{ q }}” nomli fayl topilmadi.{% else %}Bu yerda hali fayl yo‘q.{% endif %}</p>{% endif %}

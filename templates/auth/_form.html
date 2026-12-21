@@ -1,0 +1,18 @@
+<h1 class="text-2xl font-semibold">{% if mode == "signup" %}Hisob yarating{% else %}Xush kelibsiz{% endif %}</h1>
+<p class="mb-6 mt-1 text-sm text-muted">{% if mode == "signup" %}Bir daqiqada ishni boshlaysiz.{% else %}Davom etish uchun hisobingizga kiring.{% endif %}</p>
+<form id="auth-form" method="post" action="{{ request.path }}" hx-post="{{ request.path }}" hx-target="#auth-box" hx-disabled-elt="find button[type=submit]" class="grid gap-4">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if mode == "signup" %}{% include "partials/_field.html" with field=form.name %}{% include "partials/_field.html" with field=form.email %}{% else %}{% include "partials/_field.html" with field=form.username %}{% endif %}
+  <div>
+    <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium">{{ form.password.label }}</label>
+    <div class="rope" data-rope data-mode="{{ mode }}" data-failed="{% if form.password.errors or form.non_field_errors %}1{% endif %}">
+      {{ form.password }}
+      <button type="button" class="btn-icon group absolute right-0 top-1" data-eye aria-label="Parolni ko‘rsatish" aria-pressed="false"><span class="group-aria-pressed:hidden">{% icon "eye" %}</span><span class="hidden group-aria-pressed:block">{% icon "eye_off" %}</span></button>
+    </div>
+    <p class="-mt-1 min-h-5 text-xs text-muted" data-rope-hint aria-live="polite">{% if mode == "signup" and not form.password.errors %}Kamida 8 ta belgi, katta va kichik harf hamda raqam{% endif %}</p>
+    {% if form.password.errors or form.non_field_errors %}<p class="text-sm text-bad" role="alert" data-rope-error>{{ form.password.errors|join:" " }}{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  </div>
+  <button type="submit" class="btn-primary w-full !py-3">{% if mode == "signup" %}Ro‘yxatdan o‘tish{% else %}Kirish{% endif %}</button>
+</form>
+<p class="mt-5 text-center text-sm text-muted">{% if mode == "signup" %}Hisobingiz bormi? <a class="font-medium text-burgundy underline" href="{% url 'login' %}">Kirish</a>{% else %}Hisobingiz yo‘qmi? <a class="font-medium text-burgundy underline" href="{% url 'signup' %}">Ro‘yxatdan o‘ting</a>{% endif %}</p>

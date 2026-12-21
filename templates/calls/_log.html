@@ -1,0 +1,17 @@
+<div class="mb-3 flex flex-wrap items-center gap-2"><h2 class="card-title mr-auto">Qo‘ng‘iroqlar jurnali</h2>
+  <div class="flex flex-wrap gap-1" hx-boost="true" hx-target="#call-log">{% for value, label in log_filters %}<a class="tab" href="{% query kind=value page=None %}" aria-current="{% if kind == value %}true{% else %}false{% endif %}">{{ label }}</a>{% endfor %}</div></div>
+{% if page.object_list %}
+<ul>
+  {% for call in page %}
+  <li class="flex items-center gap-3 border-b border-ink/5 py-2.5 text-sm transition hover:bg-white/50">
+    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/80 {% if call.status == 'missed' %}text-warn{% else %}text-burgundy{% endif %}">{% if call.status == "missed" %}{% icon "missed" %}{% elif call.direction == "in" %}{% icon "incoming" %}{% else %}{% icon "outgoing" %}{% endif %}</span>
+    <div class="min-w-0 flex-1"><p class="truncate font-medium">{{ call.contact }}</p><p class="truncate text-xs text-muted">{{ call.contact.company|default:"Kompaniyasiz" }}{% if call.note %} · {{ call.note }}{% endif %}</p></div>
+    <span class="hidden w-32 sm:block">{{ call.get_direction_display }}</span>
+    <span class="w-20 text-right tabular-nums">{% if call.status == "missed" %}<span class="text-warn">Javobsiz</span>{% else %}{{ call.duration_seconds|duration }}{% endif %}</span>
+    <span class="hidden w-40 text-right text-muted md:block">{{ call.starts_at|when }}</span>
+    <button class="btn-icon !size-9" hx-get="{% url 'call_edit' call.pk %}" hx-target="#modal-body" aria-label="{{ call.contact }}: qo‘ng‘iroqni tahrirlash">{% icon "edit" "size-4" %}</button>
+  </li>
+  {% endfor %}
+</ul>
+{% include "partials/_pagination.html" with target="call-log" %}
+{% else %}<p class="empty">Bu bo‘limda qo‘ng‘iroq yo‘q.</p>{% endif %}

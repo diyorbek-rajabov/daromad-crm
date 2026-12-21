@@ -1,0 +1,7 @@
+{% for item in conversations %}
+<a class="row {% if item.pk == current_id %}!bg-white/85{% endif %}" href="{% url 'conversation' item.pk %}" hx-boost="true" hx-target="#page" {% if item.pk == current_id %}aria-current="true"{% endif %}>
+  <span class="avatar tone-{{ item.contact.full_name|tone }}">{{ item.contact.full_name|initials }}</span>
+  <span class="min-w-0 flex-1"><span class="flex justify-between gap-2"><span class="truncate text-sm font-medium">{{ item.contact }}</span>{% if item.unread %}<span class="grid h-5 min-w-5 place-items-center rounded-full bg-burgundy px-1.5 text-[11px] font-semibold text-white">{{ item.unread }}<span class="sr-only"> ta o‘qilmagan</span></span>{% endif %}</span>
+  <span class="block truncate text-xs text-muted">{% if item.last_body %}{% if item.last_direction == "out" %}Siz: {% endif %}{{ item.last_body }}{% else %}Hali xabar yo‘q{% endif %}</span><span class="block text-[11px] text-muted">{{ item.last_at|when }}</span></span>
+</a>
+{% empty %}<p class="empty">{% if request.GET.q %}Suhbat topilmadi.{% else %}Suhbatlar shu yerda ko‘rinadi.{% endif %}</p>{% endfor %}

@@ -1,0 +1,45 @@
+{% extends base_template %}
+{% block title %}Xabarlar · Daromad CRM{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 h-[calc(100dvh-10.5rem)] min-h-[26rem] gap-4 md:h-[calc(100dvh-6rem)] md:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_18rem]">
+  <section class="card flex min-h-0 flex-col {% if conversation %}max-md:hidden{% endif %}" style="--i:0">
+    <div class="mb-3 flex items-center justify-between"><h1 class="text-xl font-semibold">Xabarlar</h1><button class="btn-icon" hx-get="{% url 'conversation_new' %}" hx-target="#modal-body" aria-label="Yangi suhbat">{% icon "plus" %}</button></div>
+    <input id="conversation-search" class="input mb-3" type="search" name="q" value="{{ q }}" placeholder="Suhbat qidirish…" aria-label="Suhbat qidirish">
+    <div id="conversations" class="-mx-2 min-h-0 flex-1 overflow-y-auto" hx-get="{% url 'conversation_items' %}?current={{ conversation.pk }}" hx-include="#conversation-search" hx-target="this" hx-trigger="every 8s, input changed delay:250ms from:#conversation-search" hx-sync="this:replace">{% include "messaging/_conversations.html" with current_id=conversation.pk %}</div>
+  </section>
+
+  {% if conversation %}
+  <section class="card flex min-h-0 flex-col !p-0" style="--i:1" aria-label="Suhbat">
+    <header class="flex items-center gap-3 border-b border-ink/10 p-4">
+      <a class="btn-icon md:hidden" href="{% url 'messages' %}" hx-boost="true" hx-target="#page" aria-label="Suhbatlar ro‘yxati">{% icon "chevron_left" %}</a>
+      <span class="avatar tone-{{ conversation.contact.full_name|tone }}">{{ conversation.contact.full_name|initials }}</span>
+      <div class="min-w-0"><h2 class="truncate font-semibold">{{ conversation.contact }}</h2><p class="truncate text-xs text-muted">{{ conversation.contact.company|default:"Kompaniyasiz" }}</p></div>
+    </header>
+    <div id="chat-log" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" role="log" aria-label="Xabarlar tarixi">{% include "messaging/_new_messages.html" %}</div>
+    <form id="chat-form" class="flex gap-2 border-t border-ink/10 p-3" method="post" action="{% url 'message_send' conversation.pk %}" hx-post="{% url 'message_send' conversation.pk %}" hx-target="#chat-tail" hx-swap="outerHTML" hx-include="#chat-after" hx-sync="#chat-log:queue last" hx-disabled-elt="find button" data-reset="success">
+      {% csrf_token %}<input class="input" name="body" maxlength="4000" autocomplete="off" required placeholder="Xabar yozing…" aria-label="Xabar matni"><button class="btn-primary !px-3.5" aria-label="Yuborish">{% icon "send" %}</button>
+    </form>
+  </section>
+
+  <aside class="card hidden min-h-0 overflow-y-auto xl:block" style="--i:2" aria-label="Kontakt ma’lumotlari">
+    {% with contact=conversation.contact %}
+    <div class="text-center"><span class="avatar mx-auto !size-20 !text-xl tone-{{ contact.full_name|tone }}">{{ contact.full_name|initials }}</span><h2 class="mt-3 font-semibold">{{ contact }}</h2><p class="text-sm text-muted">{{ contact.position }}</p>
+      <div class="mt-2 flex justify-center gap-1.5"><span class="chip"><span class="dot dot-{{ contact.status }}"></span>{{ contact.get_status_display }}</span><span class="chip"><span class="dot dot-{{ contact.temperature }}"></span>{{ contact.get_temperature_display }}</span></div></div>
+    <ul class="mt-4 grid gap-2 text-sm">
+      {% if contact.company %}<li class="flex items-center gap-2">{% icon "building" "size-4 text-muted" %}{{ contact.company }}</li>{% endif %}
+      {% if contact.phone %}<li class="flex items-center gap-2">{% icon "calls" "size-4 text-muted" %}{{ contact.phone }}</li>{% endif %}
+      {% if contact.email %}<li class="flex items-center gap-2">{% icon "mail" "size-4 text-muted" %}<span class="truncate">{{ contact.email }}</span></li>{% endif %}
+      <li class="flex items-center gap-2">{% icon "trophy" "size-4 text-muted" %}Yutilgan: {{ details.won_total|usd }}</li>
+      {% if details.next_call %}<li class="flex items-center gap-2">{% icon "clock" "size-4 text-muted" %}Qo‘ng‘iroq: {{ details.next_call.starts_at|when }}</li>{% endif %}
+    </ul>
+    <div class="mt-4 grid grid-cols-2 gap-2"><button class="btn-soft !px-2" hx-get="{% url 'contact_edit' contact.pk %}" hx-target="#modal-body">{% icon "edit" "size-4" %} Tahrirlash</button><button class="btn-soft !px-2" hx-get="{% url 'call_new' %}?contact={{ contact.pk }}" hx-target="#modal-body">{% icon "calls" "size-4" %} Qo‘ng‘iroq</button></div>
+    <div class="mt-5 flex items-center justify-between"><h3 class="text-sm font-semibold">Bitimlar</h3><button class="btn-icon !size-8" hx-get="{% url 'deal_new' %}?contact={{ contact.pk }}" hx-target="#modal-body" aria-label="Bitim qo‘shish">{% icon "plus" "size-4" %}</button></div>
+    {% for deal in details.deals %}<button class="row -mx-2 w-[calc(100%+1rem)] text-left text-sm" hx-get="{% url 'deal_edit' deal.pk %}" hx-target="#modal-body"><span class="min-w-0 flex-1"><span class="block truncate">{{ deal.title }}</span><span class="block text-xs text-muted">{{ deal.stage }}</span></span><span class="font-medium">{{ deal.amount|usd }}</span></button>{% empty %}<p class="text-sm text-muted">Bitim yo‘q.</p>{% endfor %}
+    {% if details.tasks %}<h3 class="mb-1 mt-4 text-sm font-semibold">Vazifalar</h3>{% for task in details.tasks %}{% include "partials/_task.html" with show_day=True late=False %}{% endfor %}{% endif %}
+    {% endwith %}
+  </aside>
+  {% else %}
+  <section class="card grid place-items-center max-md:hidden xl:col-span-2" style="--i:1">{% if first %}<span hx-get="{% url 'conversation' first.pk %}" hx-trigger="intersect once" hx-target="#page" hx-replace-url="true"></span>{% endif %}<div class="empty">{% icon "messages" "size-10" %}<p>{% if conversations %}Ro‘yxatdan suhbatni tanlang.{% else %}Hali suhbat yo‘q.{% endif %}</p><button class="btn-primary mt-2" hx-get="{% url 'conversation_new' %}" hx-target="#modal-body">Yangi suhbat</button></div></section>
+  {% endif %}
+</div>
+{% endblock %}

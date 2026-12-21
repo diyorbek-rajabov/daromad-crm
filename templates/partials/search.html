@@ -1,0 +1,17 @@
+{% if results %}
+<div class="popover left-0 right-0 max-h-[70vh] overflow-y-auto">
+  {% for contact in results.contacts %}
+    {% if forloop.first %}<p class="px-3 pt-2 text-xs font-medium text-muted">Kontaktlar</p>{% endif %}
+    <a class="row" href="{% url 'contacts' %}?q={{ contact.full_name|urlencode }}"><span class="avatar size-8 tone-{{ contact.full_name|tone }}">{{ contact.full_name|initials }}</span><span class="min-w-0"><span class="block truncate text-sm font-medium">{{ contact.full_name }}</span><span class="block truncate text-xs text-muted">{{ contact.company|default:"Kompaniyasiz" }}</span></span></a>
+  {% endfor %}
+  {% for deal in results.deals %}
+    {% if forloop.first %}<p class="px-3 pt-2 text-xs font-medium text-muted">Bitimlar</p>{% endif %}
+    <a class="row" href="{% url 'deals' %}?q={{ deal.title|urlencode }}">{% icon "deals" "size-4 text-burgundy" %}<span class="min-w-0 flex-1 truncate text-sm">{{ deal.title }} <span class="text-muted">· {{ deal.stage }}</span></span><span class="text-sm font-medium">{{ deal.amount|usd }}</span></a>
+  {% endfor %}
+  {% for file in results.files %}
+    {% if forloop.first %}<p class="px-3 pt-2 text-xs font-medium text-muted">Fayllar</p>{% endif %}
+    <a class="row" href="{% url 'files' %}?q={{ file.name|urlencode }}">{% icon "file" "size-4 text-burgundy" %}<span class="truncate text-sm">{{ file.name }}</span></a>
+  {% endfor %}
+  {% if not results.contacts and not results.deals and not results.files %}<p class="p-4 text-sm text-muted">“{{ q }}” bo‘yicha hech narsa topilmadi.</p>{% endif %}
+</div>
+{% endif %}

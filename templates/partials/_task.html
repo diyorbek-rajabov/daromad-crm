@@ -1,0 +1,7 @@
+<div class="row -mx-2 items-start">
+  <button class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-2 transition {% if task.is_done %}border-burgundy bg-burgundy text-white{% else %}border-ink/30 text-transparent hover:border-burgundy hover:text-burgundy{% endif %}" hx-post="{% url 'task_toggle' task.pk %}" hx-swap="none" aria-label="{{ task.title }}: {% if task.is_done %}qayta ochish{% else %}bajarildi deb belgilash{% endif %}">{% icon "check" "size-3.5" %}</button>
+  <button class="min-w-0 flex-1 text-left" hx-get="{% url 'task_edit' task.pk %}" hx-target="#modal-body">
+    <span class="block truncate text-sm font-medium {% if task.is_done %}text-muted line-through{% endif %}">{{ task.title }}</span>
+    <span class="block truncate text-xs {% if late %}text-warn{% else %}text-muted{% endif %}">{% if show_day %}{{ task.due_at|when }}{% else %}{{ task.due_at|clock }} · {{ task.get_kind_display }}{% endif %}{% if task.contact %} · {{ task.contact }}{% endif %}{% if late %} · muddati o‘tgan{% endif %}</span>
+  </button>
+</div>

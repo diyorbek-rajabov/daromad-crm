@@ -1,0 +1,23 @@
+{% if page.object_list %}
+<div class="overflow-x-auto">
+<table class="w-full text-left text-sm">
+  <thead class="text-xs text-muted"><tr class="border-b border-ink/10"><th class="py-2 pr-3 font-medium">Kontakt</th><th class="hidden px-3 font-medium md:table-cell">Kompaniya</th><th class="hidden px-3 font-medium lg:table-cell">Telefon</th><th class="hidden px-3 font-medium sm:table-cell">Status</th><th class="hidden px-3 font-medium sm:table-cell">Qiziqish</th><th class="hidden px-3 text-right font-medium md:table-cell">Ochiq bitimlar</th><th class="w-0"><span class="sr-only">Amallar</span></th></tr></thead>
+  <tbody>
+  {% for contact in page %}
+    <tr class="border-b border-ink/5 transition hover:bg-white/50">
+      <td class="max-w-[14rem] py-2.5 pr-3"><div class="flex items-center gap-3"><span class="avatar tone-{{ contact.full_name|tone }}">{{ contact.full_name|initials }}</span><div class="min-w-0"><p class="truncate font-medium">{{ contact.full_name }}</p><p class="truncate text-xs text-muted">{{ contact.email|default:contact.phone }}</p></div></div></td>
+      <td class="hidden px-3 md:table-cell">{{ contact.company|default:"—" }}<p class="text-xs text-muted">{{ contact.position }}</p></td>
+      <td class="hidden px-3 whitespace-nowrap tabular-nums lg:table-cell">{{ contact.phone|default:"—" }}</td>
+      <td class="hidden px-3 sm:table-cell"><span class="chip"><span class="dot dot-{{ contact.status }}"></span>{{ contact.get_status_display }}</span></td>
+      <td class="hidden px-3 sm:table-cell"><span class="chip"><span class="dot dot-{{ contact.temperature }}"></span>{{ contact.get_temperature_display }}</span></td>
+      <td class="hidden px-3 text-right tabular-nums md:table-cell">{{ contact.open_total|usd }}</td>
+      <td class="whitespace-nowrap">
+        <button class="btn-icon !size-9" hx-post="{% url 'contact_message' contact.pk %}" hx-swap="none" aria-label="{{ contact.full_name }}: xabar yozish" title="Xabar yozish">{% icon "messages" "size-4" %}</button><button class="btn-icon !size-9" hx-get="{% url 'contact_edit' contact.pk %}" hx-target="#modal-body" aria-label="{{ contact.full_name }}: tahrirlash" title="Tahrirlash">{% icon "edit" "size-4" %}</button><button class="btn-icon !size-9" hx-get="{% url 'contact_delete' contact.pk %}" hx-target="#modal-body" aria-label="{{ contact.full_name }}: o‘chirish" title="O‘chirish">{% icon "trash" "size-4" %}</button>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "partials/_pagination.html" with target="contact-results" %}
+{% else %}<p class="empty">{% icon "contacts" "size-8" %}{% if has_filters %}Bu shartlarga mos kontakt topilmadi.{% else %}Hali kontakt yo‘q. Birinchisini qo‘shing.{% endif %}</p>{% endif %}

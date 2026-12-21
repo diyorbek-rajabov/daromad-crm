@@ -1,0 +1,11 @@
+<p class="px-3 py-2 font-semibold">Bildirishnomalar</p>
+{% for conversation in conversations %}
+  <a class="row" href="{% url 'conversation' conversation.pk %}">{% icon "messages" "size-4 text-burgundy" %}<span class="min-w-0"><span class="block text-sm">{{ conversation.contact }}: {{ conversation.unread }} ta yangi xabar</span><span class="block truncate text-xs text-muted">{{ conversation.last_body }}</span></span></a>
+{% endfor %}
+{% for call in calls %}
+  <a class="row" href="{% url 'calls' %}">{% icon "calls" "size-4 text-burgundy" %}<span class="min-w-0"><span class="block truncate text-sm">{{ call.contact }} bilan qo‘ng‘iroq</span><span class="block text-xs text-muted">{{ call.starts_at|when }}</span></span></a>
+{% endfor %}
+{% for task in overdue %}
+  <button class="row w-full text-left" hx-get="{% url 'task_edit' task.pk %}" hx-target="#modal-body">{% icon "alert" "size-4 text-warn" %}<span class="min-w-0"><span class="block truncate text-sm">{{ task.title }}</span><span class="block text-xs text-warn">Muddati o‘tgan: {{ task.due_at|when }}</span></span></button>
+{% endfor %}
+{% if not conversations and not calls and not overdue %}<p class="empty">{% icon "check" %} Hammasi joyida, yangilik yo‘q.</p>{% endif %}

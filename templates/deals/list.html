@@ -1,0 +1,13 @@
+{% extends base_template %}
+{% block title %}Bitimlar · Daromad CRM{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-3">
+  <h1 class="mr-auto text-2xl font-semibold">Bitimlar</h1>
+  <form id="deal-filters" class="order-last flex w-full gap-2 sm:order-none sm:w-auto" action="{% url 'deals' %}" hx-get="{% url 'deals' %}" hx-target="#board" hx-push-url="true" hx-trigger="input changed delay:250ms from:find input, change from:find select, submit">
+    <input class="input sm:!w-56" type="search" name="q" value="{{ q }}" placeholder="Bitim yoki mijoz…" aria-label="Bitim qidirish">
+    <select class="input sm:!w-48" name="assignee" aria-label="Mas’ul bo‘yicha"><option value="">Barcha xodimlar</option>{% for member in team %}<option value="{{ member.pk }}" {% if member.pk == assignee %}selected{% endif %}>{{ member.name }}</option>{% endfor %}</select>
+  </form>
+  <button class="btn-primary" hx-get="{% url 'deal_new' %}" hx-target="#modal-body">{% icon "plus" "size-4" %} Yangi bitim</button>
+</div>
+<div id="board" class="-mx-3 flex gap-3 overflow-x-auto px-3 pb-3 md:mx-0 md:px-0">{% include "deals/_board.html" %}</div>
+{% endblock %}

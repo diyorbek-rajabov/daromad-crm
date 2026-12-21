@@ -1,0 +1,13 @@
+{
+  "name": "crm-styles",
+  "private": true,
+  "description": "Faqat Tailwind CSS'ni yig'ish uchun. Ilovani ishga tushirishga Node kerak emas.",
+  "scripts": {
+    "css": "tailwindcss -i assets/app.css -o static/css/app.css --minify",
+    "css:watch": "tailwindcss -i assets/app.css -o static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,28 @@
+{% load static %}<!doctype html>
+<html lang="uz">
+<head>
+  <title>{% if mode == "signup" %}Ro‘yxatdan o‘tish{% else %}Kirish{% endif %} · Daromad CRM</title>
+  {% include "_head.html" %}
+  <script src="{% static 'js/boot.js' %}" data-area="auth"></script>
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/password.js' %}" defer></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true"><img class="loader-mark size-20" src="{% static 'logo.svg' %}" alt=""></div>
+  <div id="app">
+    <div class="backdrop"></div>
+    <main class="grid min-h-dvh place-items-center p-4">
+      <div class="grid w-full max-w-4xl gap-4 md:grid-cols-[1fr_1.15fr]">
+        <section class="card card-dark flex flex-col justify-between gap-8 !p-8">
+          <div class="flex items-center gap-3"><img src="{% static 'logo.svg' %}" alt="" class="size-11"><span class="text-lg font-semibold">Daromad CRM</span></div>
+          <div class="hidden md:block">
+            <p class="text-3xl font-semibold leading-tight">Mijozlar, bitimlar va suhbatlar bir joyda.</p>
+            <p class="mt-3 text-sm text-white/75">Chorak rejasini kuzating, bitimlarni bosqichma-bosqich olib boring.</p>
+          </div>
+        </section>
+        <section class="card !p-8" style="--i:1"><div id="auth-box">{% include "auth/_form.html" %}</div></section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

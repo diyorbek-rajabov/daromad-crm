@@ -1,0 +1,22 @@
+{% for column in columns %}
+<section class="card column flex w-[17rem] shrink-0 flex-col !p-3 xl:w-0 xl:min-w-[12.25rem] xl:flex-1" style="--i:{{ forloop.counter0 }}" data-stage="{{ column.stage.pk }}" aria-label="{{ column.stage.name }}">
+  <header class="flex items-start gap-2 px-1.5 pb-3 pt-1">
+    <div class="min-w-0 flex-1"><h2 class="flex items-center gap-2 text-sm font-semibold">{% if column.stage.kind == "won" %}{% icon "check" "size-4 text-good" %}{% elif column.stage.kind == "lost" %}{% icon "x" "size-4 text-bad" %}{% endif %}<span class="truncate">{{ column.stage.name }}</span></h2>
+    <p class="text-xs text-muted">{{ column.deals|length }} ta · {{ column.total|usd }}</p></div>
+    <button class="btn-icon !size-8 !rounded-xl" hx-get="{% url 'deal_new' %}?stage={{ column.stage.pk }}" hx-target="#modal-body" aria-label="{{ column.stage.name }}: bitim qo‘shish">{% icon "plus" "size-4" %}</button>
+  </header>
+  <div class="column-list flex min-h-40 flex-1 flex-col gap-2.5 md:max-h-[calc(100dvh-15rem)] md:overflow-y-auto">
+    {% for deal in column.deals %}
+    <article class="deal" data-id="{{ deal.pk }}" data-move="{% url 'deal_move' deal.pk %}">
+      <button class="block w-full cursor-[inherit] text-left text-sm font-medium" hx-get="{% url 'deal_edit' deal.pk %}" hx-target="#modal-body">{{ deal.title }}</button>
+      <p class="mt-0.5 truncate text-xs text-muted">{{ deal.company|default:deal.contact|default:"Mijozsiz" }}</p>
+      <div class="mt-3 flex items-end justify-between gap-2">
+        <div><p class="font-semibold">{{ deal.amount|usd }}</p>
+        {% if deal.closed_at %}<p class="text-xs text-muted">{{ deal.closed_at|day }}</p>{% elif deal.expected_close %}<p class="text-xs {% if deal.is_late %}text-warn{% else %}text-muted{% endif %}">{% if deal.is_late %}Kechikkan: {% endif %}{{ deal.expected_close|day }}</p>{% endif %}</div>
+        {% if deal.assignee %}<span class="avatar !size-7 !text-[10px] tone-{{ deal.assignee.name|tone }}" title="{{ deal.assignee.name }}">{{ deal.assignee.name|initials }}</span>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}

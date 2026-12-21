@@ -1,0 +1,77 @@
+{% load static %}<!doctype html>
+<html lang="uz">
+<head>
+  <title>{% block title %}Daromad CRM{% endblock %}</title>
+  {% include "_head.html" %}
+  <script src="{% static 'js/boot.js' %}" data-area="app"></script>
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/motion.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% static 'js/kanban.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <div class="loader" aria-hidden="true"><img class="loader-mark size-20" src="{% static 'logo.svg' %}" alt=""></div>
+  <div id="app">
+    <div class="backdrop"></div>
+    <a href="#page" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:p-3">Asosiy qismga o‘tish</a>
+
+    <nav class="rail" aria-label="Asosiy menyu" hx-boost="true" hx-target="#page">
+      <span class="rail-indicator" aria-hidden="true"></span>
+      <a href="{% url 'overview' %}" class="mb-6 hidden md:block" aria-label="Daromad CRM"><img src="{% static 'logo.svg' %}" alt="" class="size-11"></a>
+      <div class="contents">
+        {% for key, icon_name, label in navigation %}
+          <a href="{% url key %}" class="rail-link md:mb-2" data-nav="{{ key }}" aria-label="{{ label }}">
+            {% icon icon_name %}
+            {% if key == "messages" %}{% include "partials/_badge.html" with id="badge-messages" value=badges.unread_messages %}{% endif %}
+            <span class="tip">{{ label }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      <form method="post" action="{% url 'logout' %}" class="mt-auto hidden md:block" hx-boost="false">
+        {% csrf_token %}
+        <button class="rail-link" aria-label="Chiqish">{% icon "logout" %}<span class="tip">Chiqish</span></button>
+      </form>
+    </nav>
+
+    <div class="px-3 pb-24 pt-3 md:pb-6 md:pl-[104px] md:pr-5 md:pt-4">
+      <header class="relative z-30 mx-auto mb-4 flex max-w-[1500px] items-center gap-2">
+        <div id="search" class="relative max-w-md flex-1">
+          <span class="pointer-events-none absolute inset-y-0 left-4 grid place-items-center text-muted">{% icon "search" "size-4" %}</span>
+          <input class="input !pl-11 shadow-sm" type="search" name="q" autocomplete="off" aria-label="Umumiy qidiruv"
+                 placeholder="Kontakt, bitim yoki fayl…"
+                 hx-get="{% url 'search' %}" hx-trigger="input changed delay:250ms, focus" hx-target="#search-results" hx-sync="this:replace">
+          <div id="search-results" hx-boost="true" hx-target="#page"></div>
+        </div>
+        <div class="ml-auto flex items-center gap-1">
+          <details class="menu relative">
+            <summary class="btn-icon relative" aria-label="Bildirishnomalar" hx-get="{% url 'notifications' %}" hx-trigger="click" hx-target="#notification-panel">
+              {% icon "bell" %}{% include "partials/_badge.html" with id="badge-notifications" value=badges.notifications %}
+            </summary>
+            <div id="notification-panel" class="popover -right-24 w-[min(22rem,calc(100vw-1.5rem))] sm:right-0" hx-boost="true" hx-target="#page"></div>
+          </details>
+          <a class="btn-icon" href="{% url 'settings' %}" aria-label="Sozlamalar" hx-boost="true" hx-target="#page">{% icon "settings" %}</a>
+          <details class="menu relative">
+            <summary class="avatar tone-1 ml-1" aria-label="Hisob menyusi">{{ user.get_full_name|default:user.username|initials }}</summary>
+            <div class="popover w-60">
+              <div class="px-3 py-2"><p class="truncate font-medium">{{ user.get_full_name|default:user.username }}</p><p class="truncate text-xs text-muted">{{ user.email }}</p></div>
+              <a class="row text-sm" href="{% url 'settings' %}" hx-boost="true" hx-target="#page">{% icon "settings" "size-4" %} Sozlamalar</a>
+              {% if user.is_staff %}<a class="row text-sm" href="{% url 'admin:index' %}">{% icon "briefcase" "size-4" %} Admin panel</a>{% endif %}
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="row w-full text-sm">{% icon "logout" "size-4" %} Chiqish</button></form>
+            </div>
+          </details>
+        </div>
+        <div hx-get="{% url 'badges' %}" hx-trigger="every 20s, crm:badges from:body" hx-swap="none"></div>
+      </header>
+
+      <main id="page" class="mx-auto max-w-[1500px]" tabindex="-1" hx-history-elt>
+        <div data-active="{{ active }}">{% block content %}{% endblock %}</div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="modal" aria-label="Oyna"><div id="modal-body"></div></dialog>
+  <div id="toasts" class="pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex flex-col items-center gap-2 px-4 md:bottom-6">
+    {% for message in messages %}<div class="toast {% if message.level_tag == 'error' %}toast-error{% endif %}" role="status" data-flash>{{ message }}</div>{% endfor %}
+  </div>
+</body>
+</html>

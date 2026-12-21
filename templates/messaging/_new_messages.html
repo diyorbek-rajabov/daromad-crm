@@ -1,0 +1,2 @@
+{% for message in history %}<div class="bubble bubble-{{ message.direction }}" id="message-{{ message.pk }}">{{ message.body }}<span class="mt-1 block text-[11px] {% if message.direction == 'out' %}text-white/75{% else %}text-muted{% endif %}">{{ message.created_at|when }}</span></div>
+{% endfor %}<div id="chat-tail" hx-get="{% url 'message_poll' conversation.pk %}" hx-trigger="every 4s" hx-target="this" hx-swap="outerHTML" hx-include="#chat-after" hx-sync="#chat-log:drop"><input type="hidden" id="chat-after" name="after" value="{{ last_id }}"></div>

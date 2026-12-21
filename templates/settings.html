@@ -1,0 +1,18 @@
+{% extends base_template %}
+{% block title %}Sozlamalar · Daromad CRM{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Sozlamalar</h1>
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+  <section class="card lg:col-span-7" style="--i:0">
+    <h2 class="card-title mb-4">Profil va maqsad</h2>
+    <form method="post" action="{% url 'settings' %}" class="grid gap-4 sm:grid-cols-2" novalidate>{% csrf_token %}
+      {% include "partials/_field.html" with field=form.name %}{% include "partials/_field.html" with field=form.email %}{% include "partials/_field.html" with field=form.quarter_target css="sm:col-span-2" %}
+      <div class="flex flex-wrap gap-2 sm:col-span-2"><button class="btn-primary">Saqlash</button><button type="button" class="btn-soft" hx-get="{% url 'password_change' %}" hx-target="#modal-body">Parolni almashtirish</button></div>
+    </form>
+  </section>
+  <section class="card lg:col-span-5" style="--i:1">
+    <div class="flex items-center justify-between"><h2 class="card-title">Savdo jamoasi</h2><button class="btn-icon" hx-get="{% url 'team_new' %}" hx-target="#modal-body" aria-label="Jamoa a’zosini qo‘shish">{% icon "plus" %}</button></div>
+    <div class="mt-2 grid grid-cols-1 gap-1">{% for member in team %}<button class="row -mx-2 text-left" hx-get="{% url 'team_edit' member.pk %}" hx-target="#modal-body"><span class="avatar tone-{{ member.name|tone }}">{{ member.name|initials }}</span><span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ member.name }}</span><span class="block truncate text-xs text-muted">{{ member.role }}</span></span>{% icon "edit" "size-4 text-muted" %}</button>{% empty %}<p class="empty">Jamoa a’zosi yo‘q.</p>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

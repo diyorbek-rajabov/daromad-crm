@@ -1,0 +1,81 @@
+{% extends base_template %}
+{% block title %}Bosh sahifa · Daromad CRM{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+  <section class="card card-lift flex items-center gap-6 !p-7 lg:col-span-7" style="--i:0">
+    <div class="min-w-0 flex-1">
+      <p class="text-sm text-muted">{{ today|full_day }}</p>
+      <h1 class="mt-1 text-2xl font-semibold sm:text-3xl">Assalomu alaykum, {{ user.first_name|default:user.username }}!</h1>
+      <p class="mt-2 text-sm text-muted">{% if progress.total %}Bugungi {{ progress.total }} ta vazifadan {{ progress.done }} tasi bajarildi.{% else %}Bugunga vazifa belgilanmagan.{% endif %}</p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <button class="btn-primary" hx-get="{% url 'deal_new' %}" hx-target="#modal-body">{% icon "plus" "size-4" %} Yangi bitim</button>
+        <button class="btn-soft" hx-get="{% url 'task_new' %}" hx-target="#modal-body">{% icon "plus" "size-4" %} Yangi vazifa</button>
+      </div>
+    </div>
+    <div class="relative size-24 shrink-0 sm:size-32" role="img" aria-label="Bugungi vazifalar: {{ progress.percent }}% bajarildi">
+      <svg viewBox="0 0 100 100" class="size-full -rotate-90" fill="none" stroke-width="10">
+        <circle cx="50" cy="50" r="43" stroke="#1c10141a"/>
+        {% if progress.percent %}<circle class="ring-value" cx="50" cy="50" r="43" stroke="#9f1239" stroke-linecap="round" pathLength="100" style="--v:{{ progress.percent }}"/>{% endif %}
+      </svg>
+      <span class="absolute inset-0 grid place-items-center text-xl font-semibold sm:text-2xl">{% count progress.percent suffix="%" %}</span>
+    </div>
+  </section>
+
+  <section class="card card-dark card-lift !p-7 lg:col-span-5" style="--i:1">
+    <div class="flex items-center justify-between"><h2 class="card-title">Chorakni yakunlash</h2><span class="text-sm text-white/75">{{ quarter.year }}, {{ quarter.number }}-chorak · {{ quarter.days_left }} kun qoldi</span></div>
+    <p class="mt-4 text-4xl font-semibold sm:text-5xl">{% count quarter.total prefix="$" %}</p>
+    <p class="mt-1 text-sm text-white/75">Maqsad {{ quarter.target|usd }}{% if quarter.change is not None %} · o‘tgan chorakka nisbatan {% if quarter.change > 0 %}+{% endif %}{{ quarter.change }}%{% endif %}</p>
+    <div class="meter mt-5" role="progressbar" aria-label="Chorak rejasi" aria-valuenow="{{ quarter.bar }}" aria-valuemin="0" aria-valuemax="100"><span style="--v:{{ quarter.bar }}%"></span></div>
+    <div class="mt-3 flex flex-wrap justify-between gap-2 text-sm text-white/85"><span>{{ quarter.percent }}% bajarildi, {{ quarter.deals }} ta bitim</span><span>{% if quarter.remaining %}Qoldi: {{ quarter.remaining|usd }}{% else %}Maqsadga yetildi{% endif %}</span></div>
+    <p class="mt-1 text-sm text-white/75">Ochiq bitimlardan kutilayotgan tushum: {{ quarter.forecast|usd }}</p>
+  </section>
+
+  <section class="card card-lift lg:col-span-5" style="--i:2">
+    <div class="flex items-start justify-between"><div><h2 class="card-title">Bosqichlar bo‘yicha bitimlar</h2><p class="text-sm text-muted">{{ pipeline.count }} ta ochiq bitim, {{ pipeline.total|usd }}</p></div><a class="btn-icon" href="{% url 'deals' %}" hx-boost="true" hx-target="#page" aria-label="Bitimlarga o‘tish">{% icon "arrow" %}</a></div>
+    <div class="bars mt-8 h-44">
+      {% for stage in pipeline.stages %}
+      <div class="bar" tabindex="0" style="--h:{{ stage.height }}%;--i:{{ forloop.counter0 }}" aria-label="{{ stage.name }}: {{ stage.total|usd }}, {{ stage.count }} ta bitim">
+        <span class="hint">{{ stage.count }} ta bitim · {{ stage.total|usd }}</span>
+        <span class="mb-1.5 text-sm font-medium">{{ stage.total|usd_short }}</span><span class="mark"></span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-2 flex justify-around gap-3 text-center text-xs text-muted">{% for stage in pipeline.stages %}<span class="flex-1">{{ stage.name }}</span>{% endfor %}</div>
+  </section>
+
+  <section class="card card-lift lg:col-span-3" style="--i:3">
+    <h2 class="card-title flex items-center gap-2">{% icon "flame" "size-5 text-burgundy" %} Issiq lidlar</h2>
+    <div class="mt-3 grid grid-cols-1 gap-1">
+      {% for lead in hot_leads %}
+      <button class="row -mx-2 text-left" hx-post="{% url 'contact_message' lead.pk %}" hx-swap="none" aria-label="{{ lead.full_name }} bilan suhbatni ochish">
+        <span class="avatar tone-{{ lead.full_name|tone }}">{{ lead.full_name|initials }}</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ lead.full_name }}</span><span class="block truncate text-xs text-muted">{{ lead.company|default:"Kompaniyasiz" }}</span></span>
+        <span class="text-sm font-medium">{{ lead.open_total|usd_short }}</span>
+      </button>
+      {% empty %}<p class="empty">Hozircha issiq lid yo‘q.</p>{% endfor %}
+    </div>
+  </section>
+
+  <section class="card card-lift lg:col-span-4 lg:row-span-2" style="--i:4"><div id="agenda">{% include "partials/agenda.html" %}</div></section>
+
+  <section class="card card-lift lg:col-span-4" style="--i:5">
+    <h2 class="card-title flex items-center gap-2">{% icon "trophy" "size-5 text-burgundy" %} Savdo jamoasi reytingi</h2>
+    <p class="text-sm text-muted">Shu chorakda yutilgan bitimlar</p>
+    <ol class="mt-3 grid gap-3">
+      {% for member in ranking %}
+      <li class="flex items-center gap-3">
+        <span class="w-4 text-sm font-semibold text-muted">{{ forloop.counter }}</span><span class="avatar size-9 tone-{{ member.name|tone }}">{{ member.name|initials }}</span>
+        <div class="min-w-0 flex-1"><div class="mb-1 flex justify-between gap-2 text-sm"><span class="truncate font-medium">{{ member.name }}</span><span>{{ member.total|usd }}</span></div><div class="meter !h-1.5"><span style="--v:{{ member.share }}%"></span></div></div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="card card-lift lg:col-span-4" style="--i:6">
+    <div class="flex items-center justify-between"><h2 class="card-title flex items-center gap-2">{% icon "repeat" "size-5 text-burgundy" %} Qayta aloqa</h2><button class="btn-icon" aria-label="Qayta aloqa qo‘shish" hx-get="{% url 'task_new' %}?kind=follow_up" hx-target="#modal-body">{% icon "plus" %}</button></div>
+    <div class="mt-2 grid grid-cols-1 gap-1">
+      {% for task in follow_ups %}{% include "partials/_task.html" with late=task.is_overdue show_day=True %}{% empty %}<p class="empty">Hammaga javob berilgan.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

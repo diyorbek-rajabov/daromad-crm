@@ -1,0 +1,14 @@
+{% extends base_template %}
+{% block title %}Kontaktlar · Daromad CRM{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center gap-3"><h1 class="mr-auto text-2xl font-semibold">Kontaktlar</h1><button class="btn-primary" hx-get="{% url 'contact_new' %}" hx-target="#modal-body">{% icon "plus" "size-4" %} Yangi kontakt</button></div>
+<section class="card">
+  <form class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]" action="{% url 'contacts' %}" hx-get="{% url 'contacts' %}" hx-target="#contact-results" hx-push-url="true" hx-trigger="input changed delay:250ms from:find input, change, submit" hx-sync="this:replace">
+    <input class="input" type="search" name="q" value="{{ filters.query }}" placeholder="Ism, email, telefon yoki kompaniya…" aria-label="Kontakt qidirish">
+    <select class="input" name="status" aria-label="Status"><option value="">Barcha statuslar</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == filters.status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select class="input" name="temperature" aria-label="Qiziqish"><option value="">Har qanday qiziqish</option>{% for value, label in temperatures %}<option value="{{ value }}" {% if value == filters.temperature %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select class="input" name="company" aria-label="Kompaniya"><option value="">Barcha kompaniyalar</option>{% for company in companies %}<option value="{{ company.pk }}" {% if company.pk == filters.company_id %}selected{% endif %}>{{ company.name }}</option>{% endfor %}</select>
+  </form>
+  <div id="contact-results">{% include "contacts/_results.html" %}</div>
+</section>
+{% endblock %}

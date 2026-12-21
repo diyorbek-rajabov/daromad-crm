@@ -1,0 +1,55 @@
+{% extends base_template %}
+{% block title %}Fayllar · Daromad CRM{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Fayllar</h1>
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+  <section class="card card-lift lg:col-span-4" style="--i:0">
+    <h2 class="card-title">Xotira</h2>
+    <div class="mt-4 flex items-center gap-5">
+      <div class="relative size-36 shrink-0" role="img" aria-label="{{ storage.quota|filesize }} joydan {{ storage.used|filesize }} band">
+        <svg viewBox="0 0 100 100" class="size-full -rotate-90" fill="none" stroke-width="13">
+          <circle cx="50" cy="50" r="42" stroke="#1c10141a"/>
+          {% for segment in storage.segments %}{% if segment.size %}<circle class="ring-value cat-{{ segment.key }}" cx="50" cy="50" r="42" stroke="var(--c)" pathLength="100" stroke-dashoffset="{{ segment.offset }}" style="--v:{{ segment.dash }}"><title>{{ segment.label }}: {{ segment.size|filesize }}</title></circle>{% endif %}{% endfor %}
+        </svg>
+        <span class="absolute inset-0 grid place-content-center text-center"><span class="text-2xl font-semibold">{% count storage.percent suffix="%" %}</span><span class="text-xs text-muted">band</span></span>
+      </div>
+      <ul class="grid flex-1 gap-2 text-sm">{% for segment in storage.segments %}<li class="flex items-center gap-2"><span class="size-2.5 rounded-full cat-{{ segment.key }}" style="background:var(--c)"></span><span class="flex-1">{{ segment.label }}</span><span class="text-muted">{{ segment.size|filesize }}</span></li>{% endfor %}</ul>
+    </div>
+    <p class="mt-4 text-sm text-muted">{{ storage.quota|filesize }} dan {{ storage.free|filesize }} bo‘sh</p>
+  </section>
+
+  <section class="card card-lift lg:col-span-5" style="--i:1">
+    <div class="flex items-center justify-between"><h2 class="card-title">Papkalar</h2><button class="btn-icon" hx-get="{% url 'folder_new' %}" hx-target="#modal-body" aria-label="Yangi papka">{% icon "folder_plus" %}</button></div>
+    <div class="mt-3 grid max-h-52 gap-2 overflow-y-auto sm:grid-cols-2">
+      {% for item in folders %}
+      <div class="flex items-center gap-1 rounded-2xl bg-white/55 pr-1 transition hover:bg-white/90 {% if item.pk == folder.pk %}ring-2 ring-burgundy{% endif %}">
+        <a class="flex min-w-0 flex-1 items-center gap-3 p-3" href="{% if item.pk == folder.pk %}{% url 'files' %}{% else %}?folder={{ item.pk }}{% endif %}" hx-boost="true" hx-target="#page">{% icon "files" "size-6 text-burgundy" %}<span class="min-w-0"><span class="block truncate text-sm font-medium">{{ item.name }}</span><span class="block text-xs text-muted">{{ item.count }} ta · {{ item.total|filesize }}</span></span></a>
+        <button class="btn-icon !size-9" hx-get="{% url 'folder_edit' item.pk %}" hx-target="#modal-body" aria-label="{{ item.name }}: tahrirlash">{% icon "edit" "size-4" %}</button>
+      </div>
+      {% empty %}<p class="empty sm:col-span-2">Papka yo‘q. Yuqoridagi tugma bilan yarating.</p>{% endfor %}
+    </div>
+  </section>
+
+  <section class="card card-lift lg:col-span-3" style="--i:2">
+    <h2 class="card-title mb-3">Fayl yuklash</h2>
+    <form method="post" enctype="multipart/form-data" action="{% url 'file_upload' %}" hx-post="{% url 'file_upload' %}" hx-encoding="multipart/form-data" hx-trigger="change" hx-swap="none" data-reset="always">
+      {% csrf_token %}<input type="hidden" name="folder" value="{{ folder.pk|default:'' }}">
+      <label class="dropzone min-h-36">
+        {% icon "upload" "size-7 text-burgundy" %}
+        <span class="when-idle"><span class="font-medium">Faylni tanlang yoki shu yerga tashlang</span><br><span class="text-xs text-muted">PDF, Office, rasm, CSV, ZIP · 10 MB gacha{% if folder %}<br>Papka: {{ folder.name }}{% endif %}</span></span>
+        <span class="when-busy" role="status">Yuklanmoqda…</span>
+        <input class="sr-only" type="file" name="upload" multiple accept=".pdf,.doc,.docx,.txt,.ppt,.pptx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,.gif,.zip">
+      </label>
+    </form>
+  </section>
+
+  <section class="card lg:col-span-12" style="--i:3">
+    <div class="mb-3 flex flex-wrap items-center gap-3">
+      <h2 class="card-title mr-auto">{% if folder %}{{ folder.name }}{% else %}So‘nggi fayllar{% endif %}</h2>
+      {% if folder %}<a class="tab" href="{% url 'files' %}" hx-boost="true" hx-target="#page">Barcha fayllar</a>{% endif %}
+      <form action="{% url 'files' %}" hx-get="{% url 'files' %}" hx-target="#file-results" hx-push-url="true" hx-trigger="input changed delay:250ms from:find input[type=search], submit">{% if folder %}<input type="hidden" name="folder" value="{{ folder.pk }}">{% endif %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Fayl nomi…" aria-label="Fayl qidirish"></form>
+    </div>
+    <div id="file-results">{% include "files/_results.html" %}</div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+<div class="flex items-center justify-between">
+  <div><h2 class="card-title">{% if agenda.is_today %}Bugungi taqvim{% else %}Taqvim{% endif %}</h2><p class="text-sm text-muted">{{ agenda.day|full_day }}</p></div>
+  <div class="flex">
+    <button class="btn-icon" hx-get="{% url 'agenda' %}?day={{ agenda.previous|date:'Y-m-d' }}" hx-target="#agenda" aria-label="Oldingi hafta">{% icon "chevron_left" %}</button>
+    <button class="btn-icon" hx-get="{% url 'agenda' %}?day={{ agenda.next|date:'Y-m-d' }}" hx-target="#agenda" aria-label="Keyingi hafta">{% icon "chevron_right" %}</button>
+  </div>
+</div>
+<div class="mt-4 grid grid-cols-7 gap-1">
+  {% for item in agenda.week %}
+  <button class="relative grid place-items-center gap-0.5 rounded-2xl py-2 text-xs transition {% if item.selected %}bg-burgundy text-white{% else %}text-muted hover:bg-white/80{% endif %}" hx-get="{% url 'agenda' %}?day={{ item.date|date:'Y-m-d' }}" hx-target="#agenda" aria-pressed="{{ item.selected|yesno:'true,false' }}" aria-label="{{ item.date|full_day }}">
+    <span>{{ item.label }}</span><span class="text-base font-semibold {% if item.today and not item.selected %}text-burgundy{% elif not item.selected %}text-ink{% endif %}">{{ item.date.day }}</span>
+    <span class="size-1 rounded-full {% if item.busy %}bg-current{% endif %}"></span>
+  </button>
+  {% endfor %}
+</div>
+<div class="mt-4 grid grid-cols-1 gap-1">
+  {% for item in agenda.items %}
+    {% if item.task %}{% include "partials/_task.html" with task=item.task late=item.late show_day=False %}
+    {% else %}
+    <button class="row -mx-2 w-[calc(100%+1rem)] items-start text-left" hx-get="{% url 'call_edit' item.call.pk %}" hx-target="#modal-body">
+      {% icon "calls" "mt-0.5 size-5 text-burgundy" %}
+      <span class="min-w-0"><span class="block truncate text-sm font-medium">{{ item.call.contact }}</span><span class="block truncate text-xs {% if item.late %}text-warn{% else %}text-muted{% endif %}">{{ item.at|clock }} · Qo‘ng‘iroq · {% if item.late %}vaqti o‘tgan{% else %}{{ item.call.get_status_display }}{% endif %}</span></span>
+    </button>
+    {% endif %}
+  {% empty %}<p class="empty">{% icon "calendar" %} Bu kunga hech narsa rejalashtirilmagan.</p>{% endfor %}
+</div>

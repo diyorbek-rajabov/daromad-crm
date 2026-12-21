@@ -1,0 +1,9 @@
+{% extends base_template %}
+{% block modal %}
+<form method="post" action="{{ request.get_full_path }}" hx-post="{{ request.get_full_path }}" hx-target="#modal-body" class="p-6">
+  {% csrf_token %}
+  <h2 class="text-xl font-semibold">{{ title }}</h2>
+  <p class="mt-2 text-sm text-muted">{{ text }}</p>
+  <div class="mt-6 flex justify-end gap-2"><a href="{{ cancel_url }}" class="btn-soft" data-close>Bekor qilish</a><button type="submit" class="btn-danger">O‘chirish</button></div>
+</form>
+{% endblock %}
